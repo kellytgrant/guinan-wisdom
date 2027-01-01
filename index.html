@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Guinan Wisdom of the Day</title>
+
+  <!-- PWA & iOS Home Screen Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Guinan Wisdom" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+
+  <style>
+    :root {
+      --lcars-black: #000000;
+      --lcars-panel: rgba(6, 8, 14, 0.72);
+      --lcars-amber: #FF9900;
+      --lcars-gold: #FFAA00;
+      --lcars-peach: #FFCC99;
+      --lcars-tangerine: #FF9966;
+      --lcars-lavender: #CC99CC;
+      --lcars-periwinkle: #9999FF;
+      --lcars-ice: #99CCFF;
+      --lcars-mars: #CC6666;
+      --lcars-coral: #FF6666;
+      --lcars-text: #FFF7E8;
+      --lcars-muted: #D6CBB8;
+      --rail-w: 62px;
+      --bar-h: 24px;
+      --dimming: 0.42;
+      --accent: #FFAA00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: var(--lcars-black);
+      color: var(--lcars-text);
+      font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Main LCARS Console Shell */
+    .console {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--lcars-black);
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 8px) 10px;
+      gap: 5px;
+      position: relative;
+    }
+
+    /* TOP LCARS HEADER SWEEP */
+    .lcars-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .elbow-wrap {
+      position: relative;
+      width: calc(var(--rail-w) + 22px);
+      height: calc(var(--bar-h) + 20px);
+      flex-shrink: 0;
+    }
+
+    .elbow-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .elbow-label {
+      position: absolute;
+      left: 7px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: #000;
+    }
+    .elbow-label.top { bottom: 3px; }
+    .elbow-label.bottom { top: 4px; }
+
+    .pulse-block {
+      width: 14px;
+      height: var(--bar-h);
+      background: var(--lcars-lavender);
+      flex-shrink: 0;
+      animation: lcarsPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes lcarsPulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 1; }
+    }
+
+    .top-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .app-title {
+      color: var(--lcars-amber);
+      font-weight: 900;
+      font-size: clamp(11.5px, 3.5vw, 15px);
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .endcap {
+      width: 16px;
+      height: var(--bar-h);
+      border-radius: 0 12px 12px 0;
+      flex-shrink: 0;
+    }
+
+    .stardate-line {
+      color: var(--lcars-peach);
+      font-weight: 800;
+      font-size: clamp(8.5px, 2.5vw, 10px);
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* MIDDLE SECTION: LEFT RAIL + VIEWPORT */
+    .lcars-mid {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      gap: 7px;
+    }
+
+    .left-rail {
+      width: var(--rail-w);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .rail-btn {
+      width: 100%;
+      border: none;
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      cursor: pointer;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+    .rail-btn:active {
+      filter: brightness(1.22);
+      transform: scale(0.98);
+    }
+    .rail-btn.static { cursor: default; }
+    .rail-btn.static:active { filter: none; transform: none; }
+
+    .rail-code {
+      font-size: 7.5px;
+      font-weight: 800;
+      color: rgba(0, 0, 0, 0.72);
+      letter-spacing: 0.5px;
+    }
+    .rail-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: #000;
+      letter-spacing: 0.5px;
+    }
+
+    .rail-telemetry {
+      flex: 1;
+      background: rgba(153, 153, 255, 0.88);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .telemetry-tag {
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #000;
+      letter-spacing: 0.4px;
+    }
+    .telemetry-tag.dim { opacity: 0.76; }
+
+    /* MAIN VIEWPORT */
+    .viewport {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      border-radius: 18px 10px 10px 18px;
+      overflow: hidden;
+      background: #0a0d18;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.35s ease;
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, calc(var(--dimming) * 0.75)) 0%,
+        rgba(0, 0, 0, var(--dimming)) 50%,
+        rgba(0, 0, 0, min(0.92, calc(var(--dimming) + 0.15))) 100%
+      );
+      pointer-events: none;
+    }
+
+    .viewport-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .vp-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-pill {
+      background: var(--accent);
+      color: #000;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .archive-tag {
+      color: rgba(255, 204, 153, 0.85);
+      font-weight: 800;
+      font-size: 8.5px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .wisdom-card {
+      flex: 0 1 auto;
+      max-height: 54%;
+      margin: auto 0;
+      min-height: 0;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--lcars-panel);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      user-select: text;
+    }
+
+    .source-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .source-bar {
+      width: 5px;
+      height: 17px;
+      border-radius: 3px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .source-title {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .wisdom-text {
+      color: var(--lcars-text);
+      font-size: clamp(16.5px, 4.4vw, 19.5px);
+      line-height: 1.48;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .context-divider {
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.35;
+      border: none;
+      margin: 2px 0;
+    }
+
+    .context-text {
+      color: var(--lcars-muted);
+      font-size: 12.5px;
+      font-style: italic;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* NAV PILLS */
+    .nav-row {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      flex: 1;
+      height: 36px;
+      border: none;
+      border-radius: 999px;
+      color: #000;
+      font-weight: 900;
+      font-size: 11.5px;
+      letter-spacing: 0.9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+    .pill-btn:active {
+      filter: brightness(1.2);
+      transform: scale(0.97);
+    }
+
+    /* BOTTOM LCARS FOOTER SWEEP */
+    .lcars-bottom {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .footer-bar {
+      flex: 1;
+      height: var(--bar-h);
+      background: var(--lcars-amber);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: #000;
+      font-weight: 900;
+      font-size: 9.5px;
+      letter-spacing: 0.9px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .mars-block {
+      width: 28px;
+      height: var(--bar-h);
+      background: var(--lcars-mars);
+      flex-shrink: 0;
+    }
+
+    /* SIMULATED / IN-APP LCARS ALERT BANNER */
+    .alert-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: min(92vw, 440px);
+      background: rgba(12, 16, 28, 0.96);
+      border: 2px solid var(--lcars-amber);
+      border-radius: 16px;
+      padding: 12px 14px;
+      z-index: 90;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .alert-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .alert-banner-title {
+      color: var(--lcars-amber);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      margin-bottom: 4px;
+    }
+    .alert-banner-body {
+      color: var(--lcars-text);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    /* OPTIONS MODAL (SUBROUTINE 47-CFG) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #000;
+      border-top: 2px solid var(--lcars-amber);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px calc(env(safe-area-inset-bottom, 0px) + 22px) 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-handle {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .mh-pill { flex: 1; height: 10px; border-radius: 999px; background: var(--lcars-lavender); }
+    .mh-mid { width: 42px; height: 10px; background: var(--lcars-amber); }
+    .mh-cap { width: 18px; height: 10px; border-radius: 0 5px 5px 0; background: var(--lcars-periwinkle); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .modal-title {
+      color: var(--lcars-amber);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+    }
+    .modal-sub {
+      color: var(--lcars-peach);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+    }
+
+    .opt-card {
+      background: rgba(14, 18, 30, 0.92);
+      border: 1px solid rgba(255, 153, 0, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .opt-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      color: var(--lcars-peach);
+    }
+    .opt-desc {
+      font-size: 11.5px;
+      color: var(--lcars-muted);
+      margin-top: 2px;
+    }
+
+    /* LCARS Toggle Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(204, 102, 102, 0.55);
+      border-radius: 999px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #000;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--lcars-amber);
+    }
+    .switch.ice input:checked + .slider {
+      background: var(--lcars-ice);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .time-input {
+      background: #141928;
+      color: var(--lcars-text);
+      border: 1px solid var(--lcars-periwinkle);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color-scheme: dark;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--lcars-lavender);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .helper-box {
+      background: rgba(153, 204, 255, 0.08);
+      border: 1px solid rgba(153, 204, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--lcars-muted);
+      line-height: 1.45;
+    }
+    .helper-box strong { color: var(--lcars-ice); }
+    details summary {
+      cursor: pointer;
+      color: var(--lcars-ice);
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 0.6px;
+    }
+
+    @media (max-height: 670px) {
+      :root { --bar-h: 20px; --rail-w: 56px; }
+      .wisdom-card { padding: 12px; }
+      .pill-btn { height: 32px; font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Notification Banner -->
+  <div id="alertBanner" class="alert-banner" role="alert" aria-live="polite">
+    <div id="alertBannerTitle" class="alert-banner-title">NEW GUINAN WISDOM AVAILABLE</div>
+    <div id="alertBannerBody" class="alert-banner-body"></div>
+  </div>
+
+  <!-- Main LCARS Console -->
+  <main class="console">
+    <!-- TOP LCARS HEADER SWEEP -->
+    <header class="lcars-top">
+      <div class="elbow-wrap">
+        <svg viewBox="0 0 84 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,44 L0,28 Q0,0 28,0 L84,0 L84,24 L72,24 Q62,24 62,34 L62,44 Z" fill="#FF9900" />
+        </svg>
+        <span class="elbow-label top">47-10F</span>
+      </div>
+      <div class="pulse-block" aria-hidden="true"></div>
+      <div class="top-meta">
+        <div class="title-row">
+          <div class="app-title">GUINAN WISDOM OF THE DAY</div>
+          <div class="endcap" style="background: var(--lcars-periwinkle);"></div>
+        </div>
+        <div id="stardateLine" class="stardate-line">STARDATE 47000.0 • JANUARY 1 • FRIDAY</div>
+      </div>
+    </header>
+
+    <!-- MIDDLE: LEFT RAIL + TEN FORWARD VIEWPORT -->
+    <section class="lcars-mid">
+      <nav class="left-rail" aria-label="LCARS Controls">
+        <button class="rail-btn static" id="railCat" style="height: 52px; background: var(--accent);">
+          <span class="rail-code">01-CAT</span>
+          <span class="rail-label" id="railCatCode">LOG-QT</span>
+        </button>
+        <button class="rail-btn" id="btnBgCycle" style="height: 60px; background: var(--lcars-ice);">
+          <span class="rail-code">02-IMG</span>
+          <span class="rail-label">BG-CYC</span>
+        </button>
+        <button class="rail-btn" id="btnOptions" style="height: 60px; background: var(--lcars-lavender);">
+          <span class="rail-code">03-CFG</span>
+          <span class="rail-label">OPT</span>
+        </button>
+        <button class="rail-btn" id="btnShare" style="height: 54px; background: var(--lcars-peach);">
+          <span class="rail-code">04-COM</span>
+          <span class="rail-label">SHARE</span>
+        </button>
+        <div class="rail-telemetry">
+          <span id="telSfx" class="telemetry-tag dim">SFX ON</span>
+          <span id="telAlrt" class="telemetry-tag">ALRT ON</span>
+        </div>
+      </nav>
+
+      <div class="viewport" id="viewport">
+        <img id="bgImg" class="bg-img" alt="Ten Forward Background" />
+        <div class="scrim"></div>
+        <div class="viewport-inner">
+          <div class="vp-status">
+            <span id="catPill" class="cat-pill">VERBATIM QUOTE</span>
+            <span class="archive-tag">TEN FORWARD ARCHIVE</span>
+          </div>
+
+          <article class="wisdom-card" id="wisdomCard">
+            <div class="source-row" id="sourceRow" style="display:none;">
+              <div class="source-bar"></div>
+              <div id="sourceTitle" class="source-title"></div>
+            </div>
+            <p id="wisdomText" class="wisdom-text">Loading Ten Forward archive…</p>
+            <hr id="contextDivider" class="context-divider" style="display:none;" />
+            <p id="contextText" class="context-text" style="display:none;"></p>
+          </article>
+
+          <div class="nav-row">
+            <button id="btnPrev" class="pill-btn" style="background: var(--lcars-tangerine);">◀ PREV</button>
+            <button id="btnToday" class="pill-btn" style="background: var(--lcars-amber);">TODAY</button>
+            <button id="btnNext" class="pill-btn" style="background: var(--lcars-tangerine);">NEXT ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM LCARS FOOTER SWEEP -->
+    <footer class="lcars-bottom">
+      <div class="elbow-wrap">
+        <svg viewBox="0 0 84 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 L62,0 L62,10 Q62,20 72,20 L84,20 L84,44 L28,44 Q0,44 0,16 Z" fill="#CC99CC" />
+        </svg>
+        <span class="elbow-label bottom">1701-D</span>
+      </div>
+      <div class="footer-bar">LCARS ACCESS 47.2364</div>
+      <div class="mars-block"></div>
+      <div class="endcap" style="background: var(--lcars-peach);"></div>
+    </footer>
+  </main>
+
+  <!-- LCARS SYSTEM OPTIONS MODAL -->
+  <div id="optionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="LCARS System Options">
+    <div class="modal-sheet">
+      <div class="modal-handle">
+        <div class="mh-pill"></div>
+        <div class="mh-mid"></div>
+        <div class="mh-cap"></div>
+      </div>
+
+      <div class="modal-header">
+        <div class="modal-title">LCARS SYSTEM OPTIONS</div>
+        <div class="modal-sub">SUBROUTINE 47-CFG</div>
+      </div>
+
+      <!-- Daily Notification Card -->
+      <div class="opt-card">
+        <div class="opt-row">
+          <div>
+            <div class="opt-label">DAILY WISDOM ALERT</div>
+            <div class="opt-desc">Alert when new Guinan Wisdom is available</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optNotifyToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="opt-row" id="notifyTimeRow">
+          <div class="opt-label" style="color: var(--lcars-periwinkle);">ALERT TIME</div>
+          <input type="time" id="optNotifyTime" class="time-input" value="08:00" />
+        </div>
+
+        <button id="btnTestAlert" class="pill-btn" style="background: var(--lcars-amber); height: 38px;">
+          SEND TEST ALERT NOW
+        </button>
+
+        <details class="helper-box">
+          <summary>iPhone Daily Background Alert Tip (30-Sec Shortcut)</summary>
+          <p style="margin: 6px 0 0 0;">
+            Static web apps can't wake iOS while fully closed. For a guaranteed daily iPhone notification at your chosen time:
+            open Apple's built-in <strong>Shortcuts</strong> app → <strong>Automation</strong> → <strong>+</strong> →
+            <strong>Time of Day</strong> → choose your time (Daily, Run Immediately) → add action
+            <strong>Show Notification</strong> with text <em>"New Guinan Wisdom Available in Ten Forward!"</em>.
+          </p>
+        </details>
+      </div>
+
+      <!-- Audio Toggle Card -->
+      <div class="opt-card" style="border-color: rgba(153, 204, 255, 0.45);">
+        <div class="opt-row">
+          <div>
+            <div class="opt-label" style="color: var(--lcars-ice);">LCARS AUDIO CHIRPS</div>
+            <div class="opt-desc">Play console sound effects on button presses</div>
+          </div>
+          <label class="switch ice">
+            <input type="checkbox" id="optSoundToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Background Rotation & Custom Photo Upload -->
+      <div class="opt-card" style="border-color: rgba(153, 204, 255, 0.45);">
+        <div class="opt-label" style="color: var(--lcars-ice);">
+          VIEWPORT BACKGROUNDS (<span id="bgCountLabel">8</span> LOADED)
+        </div>
+        <div class="btn-row">
+          <button id="btnModeDaily" class="pill-btn" style="background: var(--lcars-ice); height: 36px;">DAILY SYNC</button>
+          <button id="btnModeShuffle" class="pill-btn" style="background: rgba(153,204,255,0.3); height: 36px;">RANDOM SHUFFLE</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnAddPhotos" class="pill-btn" style="background: var(--lcars-peach); height: 36px;">+ ADD PHOTOS</button>
+          <button id="btnClearPhotos" class="pill-btn" style="background: var(--lcars-mars); height: 36px; display:none;">CLEAR CUSTOM</button>
+        </div>
+        <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none;" />
+        <div class="opt-desc">
+          Tap <strong>+ ADD PHOTOS</strong> to add Guinan or TNG stills directly from your iPhone/Android Photos library. They are saved privately on your device offline.
+        </div>
+      </div>
+
+      <!-- Viewport Contrast Scrim -->
+      <div class="opt-card" style="border-color: rgba(204, 153, 204, 0.45);">
+        <div class="opt-row">
+          <div class="opt-label" style="color: var(--lcars-lavender);">VIEWPORT CONTRAST SCRIM</div>
+          <div id="scrimPctLabel" class="opt-label" style="color: var(--lcars-peach);">42%</div>
+        </div>
+        <input type="range" id="optScrimSlider" class="range-input" min="15" max="85" value="42" />
+      </div>
+
+      <button id="btnCloseOptions" class="pill-btn" style="background: var(--lcars-peach); height: 40px;">
+        CLOSE OPTIONS
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSISTENCE (localStorage + IndexedDB for custom photos)
+    // =========================================================================
+    const LS_KEY = 'guinan_lcars_pwa_settings_v3';
+    const defaultSettings = {
+      notificationsEnabled: true,
+      notifyTime: '08:00',
+      soundEnabled: true,
+      backgroundMode: 'daily', // 'daily' | 'shuffle'
+      viewportDimming: 0.42,
+      lastNotifiedDate: ''
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    let settings = loadSettings();
+    function saveSettings() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch {}
+    }
+
+    // IndexedDB helper for persistent user-uploaded Guinan/TNG photos
+    const IDB_NAME = 'GuinanWisdomCustomBgs';
+    const IDB_STORE = 'photos';
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadCustomPhotos() {
+      try {
+        const db = await openPhotoDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result.map(r => r.dataUrl));
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function saveCustomPhotos(dataUrls) {
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        dataUrls.forEach(url => store.add({ dataUrl: url }));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function clearCustomPhotos() {
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // 2. LCARS SYNTHESIZED AUDIO (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    function playChirp(type = 'tap') {
+      if (!settings.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const map = {
+          tap:   { freq: 980,  dur: 0.055 },
+          nav:   { freq: 1180, dur: 0.060 },
+          open:  { freq: 1320, dur: 0.075 },
+          alert: { freq: 1560, dur: 0.095 }
+        };
+        const { freq, dur } = map[type] || map.tap;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      } catch {}
+    }
+
+    // =========================================================================
+    // 3. REAL CALENDAR DATE TRACKING (LOCAL NOON ANCHOR)
+    // =========================================================================
+    function makeLocalNoon(y, m, d) {
+      return new Date(y, m, d, 12, 0, 0, 0);
+    }
+
+    function getTodayNoon() {
+      const now = new Date();
+      return makeLocalNoon(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function shiftCalendarDate(dateObj, deltaDays) {
+      return makeLocalNoon(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + deltaDays);
+    }
+
+    function dayNumberForDate(dateObj) {
+      const jan1 = makeLocalNoon(dateObj.getFullYear(), 0, 1);
+      const diffDays = Math.round((dateObj - jan1) / 86400000);
+      return ((diffDays % 365) + 365) % 365 + 1; // 1..365
+    }
+
+    function formatStardate(dayNum) {
+      const frac = ((dayNum - 1) * 1000) / 365;
+      return (47000 + frac).toFixed(1);
+    }
+
+    const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+    const WEEKDAYS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+
+    function categoryMeta(cat) {
+      switch (cat) {
+        case 'Verbatim Quote':      return { color: '#FFAA00', code: 'LOG-QT' };
+        case 'Wisdom Reflection':   return { color: '#CC99CC', code: 'LOG-WS' };
+        case 'Trivia Fact':         return { color: '#9999FF', code: 'LOG-DB' };
+        case 'Snarky Guinan':       return { color: '#FF6666', code: 'LOG-SN' };
+        case 'Ten Forward Mocktail':return { color: '#99CCFF', code: '10F-RX' };
+        default:                    return { color: '#FF9900', code: 'LCARS' };
+      }
+    }
+
+    // =========================================================================
+    // 4. APP STATE & RENDERING
+    // =========================================================================
+    let wisdomItems = [];
+    let bundledBgs = [];
+    let customBgs = [];
+    let allBgs = [];
+    let currentDate = getTodayNoon();
+    let bgOffset = 0;
+
+    const el = {
+      stardateLine: document.getElementById('stardateLine'),
+      railCat: document.getElementById('railCat'),
+      railCatCode: document.getElementById('railCatCode'),
+      catPill: document.getElementById('catPill'),
+      sourceRow: document.getElementById('sourceRow'),
+      sourceTitle: document.getElementById('sourceTitle'),
+      wisdomText: document.getElementById('wisdomText'),
+      contextDivider: document.getElementById('contextDivider'),
+      contextText: document.getElementById('contextText'),
+      bgImg: document.getElementById('bgImg'),
+      telSfx: document.getElementById('telSfx'),
+      telAlrt: document.getElementById('telAlrt'),
+      optionsModal: document.getElementById('optionsModal'),
+      optNotifyToggle: document.getElementById('optNotifyToggle'),
+      notifyTimeRow: document.getElementById('notifyTimeRow'),
+      optNotifyTime: document.getElementById('optNotifyTime'),
+      optSoundToggle: document.getElementById('optSoundToggle'),
+      optScrimSlider: document.getElementById('optScrimSlider'),
+      scrimPctLabel: document.getElementById('scrimPctLabel'),
+      bgCountLabel: document.getElementById('bgCountLabel'),
+      btnModeDaily: document.getElementById('btnModeDaily'),
+      btnModeShuffle: document.getElementById('btnModeShuffle'),
+      btnClearPhotos: document.getElementById('btnClearPhotos'),
+      photoFileInput: document.getElementById('photoFileInput'),
+      alertBanner: document.getElementById('alertBanner'),
+      alertBannerTitle: document.getElementById('alertBannerTitle'),
+      alertBannerBody: document.getElementById('alertBannerBody')
+    };
+
+    function rebuildBgPool() {
+      // Custom photos appear first so your Guinan & TNG stills take center stage
+      allBgs = [...customBgs, ...bundledBgs];
+      el.bgCountLabel.textContent = allBgs.length;
+      el.btnClearPhotos.style.display = customBgs.length > 0 ? 'flex' : 'none';
+    }
+
+    function getCurrentItem() {
+      if (!wisdomItems.length) {
+        return {
+          day: 1,
+          category: 'Verbatim Quote',
+          sourceOrTitle: 'Ensign Ro',
+          content: '"I\'m Guinan. I tend bar, and I listen."',
+          contextOrNotes: ''
+        };
+      }
+      const dayNum = dayNumberForDate(currentDate);
+      return wisdomItems[(dayNum - 1) % wisdomItems.length];
+    }
+
+    function render() {
+      const dayNum = dayNumberForDate(currentDate);
+      const item = getCurrentItem();
+      const { color, code } = categoryMeta(item.category);
+
+      document.documentElement.style.setProperty('--accent', color);
+      document.documentElement.style.setProperty('--dimming', settings.viewportDimming.toFixed(2));
+
+      const monthName = MONTHS[currentDate.getMonth()];
+      const dayOfMonth = currentDate.getDate();
+      const weekdayName = WEEKDAYS[currentDate.getDay()];
+      el.stardateLine.textContent = `STARDATE ${formatStardate(dayNum)} • ${monthName} ${dayOfMonth} • ${weekdayName}`;
+
+      el.railCat.style.background = color;
+      el.railCatCode.textContent = code;
+      el.catPill.textContent = item.category.toUpperCase();
+
+      if (item.sourceOrTitle && item.sourceOrTitle.trim()) {
+        el.sourceRow.style.display = 'flex';
+        el.sourceTitle.textContent = item.sourceOrTitle;
+      } else {
+        el.sourceRow.style.display = 'none';
+      }
+
+      el.wisdomText.textContent = item.content;
+
+      if (item.contextOrNotes && item.contextOrNotes.trim()) {
+        el.contextDivider.style.display = 'block';
+        el.contextText.style.display = 'block';
+        el.contextText.textContent = item.contextOrNotes;
+      } else {
+        el.contextDivider.style.display = 'none';
+        el.contextText.style.display = 'none';
+      }
+
+      if (allBgs.length > 0) {
+        const base = settings.backgroundMode === 'daily' ? (dayNum - 1) : 0;
+        const idx = ((base + bgOffset) % allBgs.length + allBgs.length) % allBgs.length;
+        const src = allBgs[idx];
+        if (el.bgImg.getAttribute('data-src') !== src) {
+          el.bgImg.setAttribute('data-src', src);
+          el.bgImg.src = src;
+        }
+      }
+
+      el.telSfx.textContent = settings.soundEnabled ? 'SFX ON' : 'SFX OFF';
+      el.telAlrt.textContent = settings.notificationsEnabled ? 'ALRT ON' : 'ALRT OFF';
+
+      // Sync options controls
+      el.optNotifyToggle.checked = settings.notificationsEnabled;
+      el.notifyTimeRow.style.display = settings.notificationsEnabled ? 'flex' : 'none';
+      el.optNotifyTime.value = settings.notifyTime;
+      el.optSoundToggle.checked = settings.soundEnabled;
+      const pct = Math.round(settings.viewportDimming * 100);
+      el.optScrimSlider.value = pct;
+      el.scrimPctLabel.textContent = `${pct}%`;
+
+      el.btnModeDaily.style.background = settings.backgroundMode === 'daily' ? 'var(--lcars-ice)' : 'rgba(153,204,255,0.3)';
+      el.btnModeShuffle.style.background = settings.backgroundMode === 'shuffle' ? 'var(--lcars-ice)' : 'rgba(153,204,255,0.3)';
+    }
+
+    // =========================================================================
+    // 5. NOTIFICATIONS (Native Notification API + In-App LCARS Banner)
+    // =========================================================================
+    let bannerTimer = null;
+    function showAlertBanner(title, body) {
+      el.alertBannerTitle.textContent = title.toUpperCase();
+      el.alertBannerBody.textContent = body;
+      el.alertBanner.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => el.alertBanner.classList.remove('show'), 5200);
+    }
+    el.alertBanner.addEventListener('click', () => el.alertBanner.classList.remove('show'));
+
+    async function fireWisdomNotification(isTest = false) {
+      const todayItem = wisdomItems.length
+        ? wisdomItems[(dayNumberForDate(getTodayNoon()) - 1) % wisdomItems.length]
+        : getCurrentItem();
+      const preview = `${todayItem.category}: ${todayItem.content.slice(0, 110)}${todayItem.content.length > 110 ? '…' : ''}`;
+      const title = isTest ? 'Guinan Wisdom (Test Alert)' : 'New Guinan Wisdom Available';
+
+      playChirp('alert');
+      showAlertBanner(title, preview);
+
+      if ('Notification' in window) {
+        try {
+          if (Notification.permission === 'default') {
+            await Notification.requestPermission();
+          }
+          if (Notification.permission === 'granted') {
+            new Notification(title, { body: preview, icon: './icons/icon-192.png' });
+          }
+        } catch {}
+      }
+    }
+
+    function checkScheduledNotification() {
+      if (!settings.notificationsEnabled) return;
+      const now = new Date();
+      const [h, m] = (settings.notifyTime || '08:00').split(':').map(Number);
+      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      if (settings.lastNotifiedDate === todayKey) return;
+      if (now.getHours() > h || (now.getHours() === h && now.getMinutes() >= m)) {
+        settings.lastNotifiedDate = todayKey;
+        saveSettings();
+        fireWisdomNotification(false);
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      playChirp('nav');
+      currentDate = shiftCalendarDate(currentDate, -1);
+      render();
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      playChirp('open');
+      currentDate = getTodayNoon();
+      render();
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      playChirp('nav');
+      currentDate = shiftCalendarDate(currentDate, 1);
+      render();
+    });
+
+    document.getElementById('btnBgCycle').addEventListener('click', () => {
+      playChirp('tap');
+      if (allBgs.length > 1) {
+        bgOffset = (bgOffset + 1) % allBgs.length;
+        render();
+      }
+    });
+
+    document.getElementById('btnOptions').addEventListener('click', () => {
+      playChirp('open');
+      el.optionsModal.classList.add('open');
+    });
+
+    document.getElementById('btnCloseOptions').addEventListener('click', () => {
+      playChirp('tap');
+      el.optionsModal.classList.remove('open');
+    });
+
+    el.optionsModal.addEventListener('click', (e) => {
+      if (e.target === el.optionsModal) {
+        playChirp('tap');
+        el.optionsModal.classList.remove('open');
+      }
+    });
+
+    document.getElementById('btnShare').addEventListener('click', async () => {
+      playChirp('tap');
+      const item = getCurrentItem();
+      const dayNum = dayNumberForDate(currentDate);
+      const monthName = MONTHS[currentDate.getMonth()];
+      const weekdayName = WEEKDAYS[currentDate.getDay()];
+      let text = `GUINAN WISDOM OF THE DAY — ${monthName} ${currentDate.getDate()}, ${currentDate.getFullYear()} (${weekdayName}) • STARDATE ${formatStardate(dayNum)}\n`;
+      if (item.sourceOrTitle) text += `${item.sourceOrTitle}\n`;
+      text += item.content;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Guinan Wisdom of the Day', text });
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showAlertBanner('COMMS TRANSMITTED', 'Copied today\'s Guinan Wisdom to clipboard.');
+      } catch {
+        showAlertBanner('SHARE READY', text);
+      }
+    });
+
+    el.optNotifyToggle.addEventListener('change', (e) => {
+      settings.notificationsEnabled = e.target.checked;
+      saveSettings();
+      playChirp('tap');
+      render();
+    });
+
+    el.optNotifyTime.addEventListener('change', (e) => {
+      settings.notifyTime = e.target.value || '08:00';
+      settings.lastNotifiedDate = '';
+      saveSettings();
+      playChirp('tap');
+      render();
+    });
+
+    document.getElementById('btnTestAlert').addEventListener('click', () => {
+      fireWisdomNotification(true);
+    });
+
+    el.optSoundToggle.addEventListener('change', (e) => {
+      settings.soundEnabled = e.target.checked;
+      saveSettings();
+      if (settings.soundEnabled) playChirp('open');
+      render();
+    });
+
+    el.btnModeDaily.addEventListener('click', () => {
+      settings.backgroundMode = 'daily';
+      saveSettings();
+      playChirp('tap');
+      render();
+    });
+
+    el.btnModeShuffle.addEventListener('click', () => {
+      settings.backgroundMode = 'shuffle';
+      if (allBgs.length > 0) bgOffset = Math.floor(Math.random() * allBgs.length);
+      saveSettings();
+      playChirp('tap');
+      render();
+    });
+
+    el.optScrimSlider.addEventListener('input', (e) => {
+      settings.viewportDimming = Number(e.target.value) / 100;
+      saveSettings();
+      render();
+    });
+
+    // Custom photo upload from device photo library
+    document.getElementById('btnAddPhotos').addEventListener('click', () => {
+      playChirp('tap');
+      el.photoFileInput.click();
+    });
+
+    el.photoFileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const newUrls = [];
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+        if (dataUrl) newUrls.push(dataUrl);
+      }
+      if (newUrls.length) {
+        await saveCustomPhotos(newUrls);
+        customBgs = await loadCustomPhotos();
+        rebuildBgPool();
+        bgOffset = 0;
+        render();
+        showAlertBanner('VIEWPORT UPDATED', `Added ${newUrls.length} custom photo${newUrls.length > 1 ? 's' : ''} to offline storage.`);
+      }
+      e.target.value = '';
+    });
+
+    el.btnClearPhotos.addEventListener('click', async () => {
+      playChirp('tap');
+      await clearCustomPhotos();
+      customBgs = [];
+      rebuildBgPool();
+      bgOffset = 0;
+      render();
+      showAlertBanner('VIEWPORT RESET', 'Cleared custom photos. Using bundled backgrounds.');
+    });
+
+    // Touch swipe navigation on viewport
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const vp = document.getElementById('viewport');
+    vp.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    vp.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        playChirp('nav');
+        currentDate = shiftCalendarDate(currentDate, dx < 0 ? 1 : -1);
+        render();
+      }
+    }, { passive: true });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (el.optionsModal.classList.contains('open')) {
+        if (e.key === 'Escape') el.optionsModal.classList.remove('open');
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        playChirp('nav');
+        currentDate = shiftCalendarDate(currentDate, -1);
+        render();
+      } else if (e.key === 'ArrowRight') {
+        playChirp('nav');
+        currentDate = shiftCalendarDate(currentDate, 1);
+        render();
+      }
+    });
+
+    // =========================================================================
+    // 7. BOOTSTRAP & SERVICE WORKER REGISTRATION
+    // =========================================================================
+    async function init() {
+      try {
+        const [wisdomRes, bgRes, savedCustom] = await Promise.all([
+          fetch('./data/guinan_wisdom.json'),
+          fetch('./backgrounds/manifest.json'),
+          loadCustomPhotos()
+        ]);
+        wisdomItems = await wisdomRes.json();
+        bundledBgs = await bgRes.json();
+        customBgs = savedCustom;
+      } catch (err) {
+        console.error('Archive load error:', err);
+      }
+
+      rebuildBgPool();
+      if (settings.backgroundMode === 'shuffle' && allBgs.length > 0) {
+        bgOffset = Math.floor(Math.random() * allBgs.length);
+      }
+      render();
+      setInterval(checkScheduledNotification, 60000);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
